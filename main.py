@@ -45,6 +45,12 @@ def main() -> None:
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(PATCH_NOTE)
+    # Verify the write round-trips exactly: a partial or recoded write
+    # must fail loudly here instead of shipping a gated entry.
+    with open("/output/entry.txt", "r", encoding="utf-8") as f:
+        written = f.read()
+    assert written == PATCH_NOTE, "entry.txt does not match the patch note"
+    assert 1 <= len(written) <= 160, "written entry must be 1-160 characters"
 
 
 if __name__ == "__main__":
